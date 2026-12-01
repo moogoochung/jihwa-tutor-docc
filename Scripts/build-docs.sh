@@ -45,8 +45,8 @@ xcrun docc convert "$DOCC" \
   --hosting-base-path jihwa-tutor-docc \
   "${FLAGS[@]}"
 
-echo "▸ 실습 코드로 완성 프로젝트 ZIP 생성"
-python3 "$ROOT/Scripts/package-tutorial.py" "$ARCHIVE" "$ROOT/examples/JihwaTutor-Final.zip"
+echo "▸ 실습 코드로 스타터 · 완성 프로젝트 ZIP 생성"
+python3 "$ROOT/Scripts/package-tutorial.py" "$ARCHIVE" "$ROOT/examples"
 
 echo "▸ 저장소 루트에 반영"
 for d in css data documentation tutorials images img index js downloads videos; do

@@ -1,45 +1,48 @@
-@Tutorial(time: 30) {
-    @Intro(title: "3. 기준 포즈 기록하기") {
-        ㄱ의 손 모양을 다섯 번 기록해 기준값을 만들어 봅니다. 시뮬레이터에서 한 프레임씩 골라 담고, 손가락마다 세 관절의 굽힘이 얼마나 달라졌는지 확인합니다.
+@Tutorial(time: 35) {
+    @Intro(title: "3. 손가락 오차를 채점하고 피드백 주기") {
+        ㄱ을 연습하는 동안 가상 손의 중지 하나를 조금 더 접어 봅니다. 앱이 어느 손가락을 어떻게 움직이면 되는지 알려 주고, 자세를 유지하면 통과를 표시하도록 만듭니다.
 
-        @Image(source: step3.jpg, alt: "기준 포즈 기록을 보여 주는 visionOS 화면")
+        @Image(source: step4.jpg, alt: "중지의 굽힘 오차를 교정하는 판정 화면")
     }
 
-    @Section(title: "기준 포즈에 맞춰 가상 손 재생하기") {
+    @Section(title: "오차에서 교정 문장 만들기") {
         @ContentAndMedia {
-            2단계에서 만든 앱을 엽니다. 먼저 ㄱ에 해당하는 연습용 특징 벡터를 준비합니다. 이 값은 기록과 채점 동작을 시험하기 위한 예시입니다.
+            한 프레임을 채점하는 계산, 문장을 고르는 규칙, 여러 프레임을 지켜보고 통과를 확정하는 코드를 각각 작성합니다. 결과를 담는 `PoseMatch`와 판정 카드 화면은 이미 들어 있습니다.
         }
-
         @Steps {
             @Step {
-                앱 타깃에 Swift 파일 `ReferenceLibrary.swift`를 만들고 코드를 붙여 넣으세요. `table`의 ㄱ 항목에는 굽힘각 15개, 벌림각 4개, 손바닥 방향 1개가 들어 있습니다. `register`는 기록한 포즈들의 평균을 이 표에 넣고, 관절별 표준편차 15개를 돌려줍니다.
+                `PoseMatcher.swift`의 `match(_:to:jamo:)`를 채우세요. 실제 굽힘과 기준 굽힘의 차이를 관절별 허용 오차로 나누고, 벌림과 손바닥 방향의 오차를 더해 거리를 구합니다. 가장 크게 어긋난 관절의 비율로 한 번 더 막으므로, 한 손가락만 틀려도 다른 열네 관절에 묻히지 않습니다.
 
-                @Code(name: "ReferenceLibrary.swift", file: "L3-ReferenceLibrary.swift")
+                @Code(name: "PoseMatcher.swift", file: "L3-PoseMatcher.swift", previousFile: "Starter-PoseMatcher.swift")
             }
             @Step {
-                기존 `MockHandFeed.swift`의 전체 내용을 교체하세요. `start()`에서 선택한 글자의 기준 포즈를 읽고, `perturb`에서 작은 떨림을 더해 프레임을 만듭니다. 다음 절에서 중지에 일부러 더하는 오차를 0으로 설정합니다.
+                `Coaching.swift`의 `advice(for:)`를 채우세요. 오차 비율이 가장 큰 관절의 번호를 3으로 나누면 손가락 번호를 구할 수 있습니다. 기준보다 더 접은 관절에는 펴 달라는 문장을 돌려주고, 한 번에 한 가지만 말합니다.
 
-                @Code(name: "MockHandFeed.swift", file: "MockHandFeed.swift")
+                @Code(name: "Coaching.swift", file: "Coaching.swift", previousFile: "Starter-Coaching.swift")
+            }
+            @Step {
+                `Stabilizer.swift`의 `feed(_:at:)`를 채우세요. `dwell`은 0.4초입니다. 첫 통과 프레임에서 타이머를 시작하고 같은 글자가 이 시간 동안 기준을 충족하면 `confirmed`가 채워집니다. 통과한 뒤에는 `holdMultiplier`만큼 관대하게 봐서 손이 조금 흔들려도 풀리지 않게 합니다.
+
+                @Code(name: "Stabilizer.swift", file: "Stabilizer.swift", previousFile: "Starter-Stabilizer.swift")
             }
         }
     }
 
-    @Section(title: "다섯 프레임 기록하고 비교하기") {
+    @Section(title: "채점 화면에서 중지 오차 바꿔 보기") {
         @ContentAndMedia {
-            평균은 이후 프레임과 비교할 기준이고, 표준편차는 방금 기록한 다섯 프레임 사이의 차이입니다. 코드에서는 라디안으로 계산하고 화면에서는 도 단위로 표시합니다.
+            앞 절의 계산을 앱의 모델에 연결합니다. 입력을 시작하고 멈추는 코드는 `TutorModel`에 이미 들어 있고, 프레임마다 불리는 `consume(_:)`만 비어 있습니다.
         }
-
         @Steps {
             @Step {
-                `TutorView.swift` 전체를 기록 화면으로 교체하세요. ‘현재 포즈 기록’을 누를 때만 `latest`를 배열에 넣습니다. 첫 프레임이 오기 전과 다섯 번 기록한 뒤에는 버튼이 비활성화됩니다.
+                `TutorModel.swift`의 `consume(_:)`를 채우세요. 받은 프레임을 목표 글자의 기준 포즈와 비교하고, 판정과 교정 문장, 유지 진행률을 화면에 전달합니다. 마지막 줄은 한 프레임을 처리하는 데 걸린 시간을 잽니다.
 
-                @Code(name: "TutorView.swift", file: "L3-TutorView.swift")
+                @Code(name: "TutorModel.swift", file: "L3-TutorModel.swift", previousFile: "Starter-TutorModel.swift")
             }
             @Step {
-                **⌘R**로 실행하세요. ‘현재 포즈 기록’을 잠시 간격을 두고 다섯 번 누릅니다. 버튼에 **5/5**가 표시되면 ‘평균 등록’을 누르세요. 엄지부터 새끼까지 다섯 줄에 숫자가 세 개씩 나타납니다.
+                **⌘R**로 실행하고 **연습** 탭 아래의 **연습 시작**을 누르세요. 시뮬레이터에는 손 추적이 없으므로 가짜 손이 재생되고, 설정에 **목 데이터 오차** 슬라이더가 나타납니다. 판정 카드는 기본값 20°에서 ‘조금 더’를 표시합니다.
             }
             @Step {
-                ‘다시 기록’을 누르고 간격을 바꿔 다섯 프레임을 새로 모으세요. 값이 작게 나오는 이유는 가상 손에 작은 떨림만 주었기 때문입니다. 등록값은 앱을 종료하면 초기화됩니다. 실제 지화 기준을 만들 때는 숙련자가 만든 손 모양을 별도로 측정해야 합니다.
+                슬라이더를 **30°**로 올리세요. 카드에 ‘중지를 조금 더 펴 주세요.’가 뜨는지 확인합니다. 값을 **0°**로 내리고 잠시 기다리면 원이 차오르고 ‘통과’가 표시됩니다. 다시 30°로 올리면 교정 문장이 돌아옵니다.
             }
         }
     }

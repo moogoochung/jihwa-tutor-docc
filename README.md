@@ -3,6 +3,7 @@
 visionOS 튜토리얼 **지화 실시간 학습 튜터 만들기** 의 원본과 빌드 결과물입니다.
 
 - 단계별 실습: <https://moogoochung.github.io/jihwa-tutor-docc/tutorials/jihwatutortutorials/>
+- 스타터 프로젝트: <https://moogoochung.github.io/jihwa-tutor-docc/examples/JihwaTutor-Starter.zip>
 - 완성 프로젝트: <https://moogoochung.github.io/jihwa-tutor-docc/examples/JihwaTutor-Final.zip>
 - 참고 문서: <https://moogoochung.github.io/jihwa-tutor-docc/documentation/jihwatutor/>
 - 문서 개선안: <https://moogoochung.github.io/jihwa-tutor-docc/improvement/>
@@ -27,6 +28,7 @@ visionOS 튜토리얼 **지화 실시간 학습 튜터 만들기** 의 원본과
 | --- | --- |
 | `Sources/JihwaTutor.docc/` | **문서 원본.** 고칠 때는 여기를 고칩니다 |
 | `Sources/JihwaTutor.docc/Resources/SourceCode/` | 문서에 싣는 Swift 19개 파일. Xcode 프로젝트에서 복사해 온 것 |
+| `Sources/JihwaTutor.docc/Resources/TutorialCode/` | 단계별 실습 코드 패널. `Starter-*`는 스타터 프로젝트에 들어가는 버전 |
 | `Scripts/build-docs.sh` | 동기화 → 검사 → 빌드 → 루트 반영까지 한 번에 |
 | `Scripts/gen_sources.py` | `Source-Files.md` 를 실제 소스로 다시 만든다 |
 | `Scripts/fidelity.py` | 규칙 ① 검사 — 코드 블록의 모든 줄이 실제 소스와 같은지 |
@@ -47,6 +49,28 @@ visionOS 튜토리얼 **지화 실시간 학습 튜터 만들기** 의 원본과
 4. `git diff` 로 확인하고 커밋 · 푸시합니다. GitHub Actions가 배포합니다.
 
 빌드 없이 검사만 하려면 `./Scripts/build-docs.sh --check`.
+
+## 스타터 프로젝트와 단계별 실습 코드
+
+단계별 실습은 내려받은 스타터 프로젝트에서 시작합니다. 화면 · 자모 표 · 프로젝트 설정은 이미 들어 있고,
+학습자는 `TODO(n단계)` 주석이 붙은 함수 본문만 채웁니다. 스타터는 그 상태로 빌드되고 실행됩니다.
+
+- **스타터** = `Resources/SourceCode/*.swift` 위에 `Resources/TutorialCode/Starter-<파일명>.swift` 를 덮어쓴 것
+- **완성본** = 스타터 위에 각 파일의 마지막 코드 패널을 덮어쓴 것
+- 두 ZIP 모두 `build-docs.sh` 가 `examples/` 에 만듭니다
+
+코드 패널은 `previousFile:` 로 직전 상태를 지정합니다. DocC 는 두 파일의 차이만 강조하므로,
+학습자에게는 그 스텝에서 입력할 줄만 칠해져 보입니다.
+
+```
+@Code(name: "MockHandFeed.swift", file: "L1-MockHandFeed-1.swift", previousFile: "Starter-MockHandFeed.swift")
+```
+
+단계를 고칠 때는 각 단계가 끝난 상태도 빌드되는지 확인하세요.
+
+```bash
+python3 Scripts/package-tutorial.py <doccarchive> /tmp/check --upto 3   # 3단계까지 채운 프로젝트
+```
 
 ## 코드 블록에 강조 넣기
 
